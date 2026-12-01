@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { SstScoreGauge } from '@/components/sst-score-gauge';
 import {
@@ -8,16 +8,6 @@ import {
   QuizStepHeroImage,
   type QuizIllustrationKey,
 } from './quiz-illustrations';
-
-interface EmpresaItem {
-  cnpj: string;
-  razao_social: string;
-  nome_fantasia?: string;
-  cidade: string;
-  uf: string;
-  cnae_descricao?: string;
-  grau_risco?: number;
-}
 
 interface QuizOption {
   value: string;
@@ -212,11 +202,6 @@ export default function QuizSstPage() {
   // Dados de captação do lead
   const [nomeLead, setNomeLead] = useState('');
   const [whatsappLead, setWhatsappLead] = useState('');
-  const [emailLead, setEmailLead] = useState('');
-  const [buscaEmpresa, setBuscaEmpresa] = useState('');
-  const [sugestoes, setSugestoes] = useState<EmpresaItem[]>([]);
-  const [mostrarDropdown, setMostrarDropdown] = useState(false);
-  const [empresaSelecionada, setEmpresaSelecionada] = useState<EmpresaItem | null>(null);
   const [erroForm, setErroForm] = useState<string | null>(null);
 
   // Resultado Score
@@ -224,42 +209,6 @@ export default function QuizSstPage() {
   const [pontosCriticos, setPontosCriticos] = useState<string[]>([]);
   const [gerandoCheckout, setGerandoCheckout] = useState(false);
   const [erroCheckout, setErroCheckout] = useState<string | null>(null);
-
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setMostrarDropdown(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  useEffect(() => {
-    const termo = buscaEmpresa.trim();
-    if (termo.length < 3) {
-      setSugestoes([]);
-      setMostrarDropdown(false);
-      return;
-    }
-
-    const timer = setTimeout(async () => {
-      try {
-        const res = await fetch(`/api/empresas/busca?q=${encodeURIComponent(termo)}`);
-        if (res.ok) {
-          const data = await res.json();
-          setSugestoes(data.empresas || []);
-          setMostrarDropdown((data.empresas || []).length > 0);
-        }
-      } catch {
-        // Falha silenciosa na busca auxiliar
-      }
-    }, 350);
-
-    return () => clearTimeout(timer);
-  }, [buscaEmpresa]);
 
   const selecionarOpcao = (stepId: QuizStep['id'], value: string) => {
     setRespostas((prev) => ({ ...prev, [stepId]: value }));
@@ -318,12 +267,6 @@ export default function QuizSstPage() {
       pontos.push('Ausência de LTCAT + Histórico de Fiscalização/Acidente');
     }
 
-    const risco = empresaSelecionada?.grau_risco || 2;
-    if (risco >= 3 && (respostas.temPgr !== 'vigente' || respostas.temPcmso !== 'vigente')) {
-      nota -= 6;
-      pontos.push(`Grau de Risco Elevado (NR-4 Risco ${risco})`);
-    }
-
     return {
       score: Math.max(18, Math.min(98, Math.round(nota))),
       pontos,
@@ -335,19 +278,13 @@ export default function QuizSstPage() {
     setErroForm(null);
 
     if (!nomeLead.trim()) {
-      setErroForm('Informe seu nome completo para gerar o resultado.');
+      setErroForm('Informe seu nome para gerar o resultado.');
       return;
     }
 
     const cleanPhone = whatsappLead.replace(/\D/g, '');
     if (cleanPhone.length < 10) {
       setErroForm('Informe um WhatsApp válido com DDD (ex: 11 99999-9999).');
-      return;
-    }
-
-    const emailLimpo = emailLead.trim();
-    if (!emailLimpo || !emailLimpo.includes('@') || !emailLimpo.includes('.')) {
-      setErroForm('Informe um e-mail válido para receber a análise.');
       return;
     }
 
@@ -360,8 +297,6 @@ export default function QuizSstPage() {
       body: JSON.stringify({
         nome: nomeLead.trim(),
         telefone: whatsappLead,
-        email: emailLimpo,
-        cnpj: empresaSelecionada?.cnpj,
         canal: 'quiz_web',
         primeira_intencao: 'score_sst_quiz',
       }),
@@ -388,11 +323,7 @@ export default function QuizSstPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           plano: 'completo',
-          empresa: empresaSelecionada?.razao_social || buscaEmpresa || nomeLead,
-          cnpj: empresaSelecionada?.cnpj,
-          cidade: empresaSelecionada?.cidade,
-          uf: empresaSelecionada?.uf,
-          cnae_descricao: empresaSelecionada?.cnae_descricao,
+          empresa: nomeLead.trim(),
           score: scoreCalculado,
           respostas_questionario: {
             temPgr: respostas.temPgr,
@@ -405,7 +336,6 @@ export default function QuizSstPage() {
           },
           whatsapp: whatsappLead,
           nome: nomeLead.trim(),
-          email: emailLead.trim(),
           metodo: 'pix',
         }),
       });
@@ -556,60 +486,20 @@ export default function QuizSstPage() {
             </div>
 
             <form onSubmit={handleFinalizarQuiz} className="space-y-4">
-              {/* Busca opcional da empresa */}
-              <div className="relative" ref={dropdownRef}>
-                <label className="block text-xs font-bold text-[#1c1e21] uppercase tracking-wider mb-1.5">
-                  Empresa ou CNPJ (opcional)
-                </label>
-                <input
-                  type="text"
-                  value={buscaEmpresa}
-                  onChange={(e) => {
-                    setBuscaEmpresa(e.target.value);
-                    setEmpresaSelecionada(null);
-                  }}
-                  placeholder="Digite o nome ou CNPJ da sua empresa..."
-                  className="w-full rounded-xl border border-[#ced0d4] bg-[#f8fafc] px-4 py-3 text-sm text-[#0a1317] focus:border-[#0064e0] focus:bg-white focus:outline-none"
-                />
-
-                {mostrarDropdown && sugestoes.length > 0 && (
-                  <div className="absolute left-0 right-0 mt-1.5 bg-white border border-[#dee3e9] rounded-xl shadow-lg max-h-56 overflow-y-auto z-20">
-                    {sugestoes.map((emp) => (
-                      <button
-                        key={emp.cnpj}
-                        type="button"
-                        onClick={() => {
-                          setEmpresaSelecionada(emp);
-                          setBuscaEmpresa(emp.razao_social);
-                          setMostrarDropdown(false);
-                        }}
-                        className="w-full text-left px-4 py-2.5 hover:bg-[#f1f4f7] border-b border-[#f1f4f7] last:border-0"
-                      >
-                        <div className="text-sm font-bold text-[#0a1317]">{emp.razao_social}</div>
-                        <div className="text-xs text-[#5d6c7b]">
-                          CNPJ {emp.cnpj} • {emp.cidade}/{emp.uf}
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#1c1e21] uppercase tracking-wider mb-1.5">
-                  Seu Nome Completo *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={nomeLead}
-                  onChange={(e) => setNomeLead(e.target.value)}
-                  placeholder="Ex: João Silva"
-                  className="w-full rounded-xl border border-[#ced0d4] bg-[#f8fafc] px-4 py-3 text-sm text-[#0a1317] focus:border-[#0064e0] focus:bg-white focus:outline-none"
-                />
-              </div>
-
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-[#1c1e21] uppercase tracking-wider mb-1.5">
+                    Seu Nome *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={nomeLead}
+                    onChange={(e) => setNomeLead(e.target.value)}
+                    placeholder="Ex: João Silva"
+                    className="w-full rounded-xl border border-[#ced0d4] bg-[#f8fafc] px-4 py-3 text-sm text-[#0a1317] focus:border-[#0064e0] focus:bg-white focus:outline-none"
+                  />
+                </div>
                 <div>
                   <label className="block text-xs font-bold text-[#1c1e21] uppercase tracking-wider mb-1.5">
                     WhatsApp com DDD *
@@ -620,19 +510,6 @@ export default function QuizSstPage() {
                     value={whatsappLead}
                     onChange={(e) => setWhatsappLead(formatarTelefoneInput(e.target.value))}
                     placeholder="(11) 99999-9999"
-                    className="w-full rounded-xl border border-[#ced0d4] bg-[#f8fafc] px-4 py-3 text-sm text-[#0a1317] focus:border-[#0064e0] focus:bg-white focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-[#1c1e21] uppercase tracking-wider mb-1.5">
-                    E-mail Corporativo *
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={emailLead}
-                    onChange={(e) => setEmailLead(e.target.value)}
-                    placeholder="contato@suaempresa.com.br"
                     className="w-full rounded-xl border border-[#ced0d4] bg-[#f8fafc] px-4 py-3 text-sm text-[#0a1317] focus:border-[#0064e0] focus:bg-white focus:outline-none"
                   />
                 </div>
@@ -688,8 +565,7 @@ export default function QuizSstPage() {
 
             <SstScoreGauge
               score={scoreCalculado}
-              empresaNome={empresaSelecionada?.razao_social || buscaEmpresa || nomeLead}
-              cnpj={empresaSelecionada?.cnpj}
+              empresaNome={nomeLead.trim()}
               pontosCriticos={pontosCriticos}
               onEditarRespostas={() => setEtapa(0)}
               onContratarDiagnostico={handleContratarDiagnostico}
