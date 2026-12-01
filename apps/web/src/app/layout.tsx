@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.SITE_URL || 'https://cetdiagnostico.com.br'),
   title: "CET — Diagnóstico de SST",
   description: "Descubra o que sua empresa precisa para ficar em dia com Segurança e Medicina do Trabalho.",
   icons: {

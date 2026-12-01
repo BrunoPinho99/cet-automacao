@@ -9,7 +9,7 @@
  * redireciona para /ficha/<uuid>. Sem hífens o padrão Pix não é reconhecido.
  */
 
-const SITE_URL_PADRAO = 'https://cet-automacao.vercel.app';
+const SITE_URL_PADRAO = 'https://cetdiagnostico.com.br';
 
 export function getSiteUrl(): string {
   return (process.env.SITE_URL || SITE_URL_PADRAO).replace(/\/+$/, '');

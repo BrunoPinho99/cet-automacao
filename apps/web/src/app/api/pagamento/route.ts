@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@cet/db';
 import { DomainEvents } from '@cet/shared';
 import { asaasClient, getAsaasConfig } from '@/lib/asaas';
+import { getSiteUrl } from '@/lib/link-curto';
 import crypto from 'node:crypto';
 
 // Formata telefone para E.164 (+55DDD9XXXXXXXX)
@@ -493,7 +494,7 @@ export async function POST(request: Request) {
     let asaasCustomerId = 'simulado_cust_' + targetLeadId;
     let asaasPaymentId = 'simulado_pay_' + Date.now();
     // A URL padrão de checkout aponta para a tela de pagamento da ficha (NUNCA para o portal)
-    let checkoutUrl = `https://cet-automacao.vercel.app/ficha/${targetFichaToken}/pagamento`;
+    let checkoutUrl = `${getSiteUrl()}/ficha/${targetFichaToken}/pagamento`;
     let pixPayload = '';
     let pixQrCodeImage = '';
     let pagamentoAprovadoNaHora = false;

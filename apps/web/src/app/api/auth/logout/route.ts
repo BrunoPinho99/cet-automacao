@@ -21,5 +21,5 @@ export async function GET(req: Request) {
 
   // Se não for prefetch e for acesso explícito GET, desloga e redireciona
   await deleteSessionCookie();
-  return NextResponse.redirect(new URL('/login', process.env.SITE_URL || 'https://cet-automacao.vercel.app'));
+  return NextResponse.redirect(new URL('/login', process.env.SITE_URL || 'https://cetdiagnostico.com.br'));
 }
