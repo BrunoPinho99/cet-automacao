@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -241,6 +241,21 @@ function formatarTelefoneInput(valor: string) {
   return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
 }
 
+function formatarCpfCnpj(val: string) {
+  const digitos = val.replace(/\D/g, '').slice(0, 14);
+  if (digitos.length <= 11) {
+    if (digitos.length <= 3) return digitos;
+    if (digitos.length <= 6) return `${digitos.slice(0, 3)}.${digitos.slice(3)}`;
+    if (digitos.length <= 9) return `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6)}`;
+    return `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6, 9)}-${digitos.slice(9)}`;
+  }
+  return digitos
+    .replace(/^(\d{2})(\d)/, '$1.$2')
+    .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+    .replace(/\.(\d{3})(\d)/, '.$1/$2')
+    .replace(/(\d{4})(\d)/, '$1-$2');
+}
+
 export default function QuizSstPage() {
   const [etapa, setEtapa] = useState<number>(0); // 0..5 = perguntas, 6 = nome/whats, 7 = loading, 8 = score
   const [respostas, setRespostas] = useState({
@@ -258,8 +273,22 @@ export default function QuizSstPage() {
 
   const [scoreCalculado, setScoreCalculado] = useState<number>(0);
   const [pontosCriticos, setPontosCriticos] = useState<string[]>([]);
+  const [modalCheckoutAberto, setModalCheckoutAberto] = useState(false);
+  const [docPagador, setDocPagador] = useState('');
   const [gerandoCheckout, setGerandoCheckout] = useState(false);
   const [erroCheckout, setErroCheckout] = useState<string | null>(null);
+  const [pixQrCode, setPixQrCode] = useState('');
+  const [pixCopiaCola, setPixCopiaCola] = useState('');
+  const [copiado, setCopiado] = useState(false);
+  const [pagamentoConcluido, setPagamentoConcluido] = useState(false);
+  const [tokenFicha, setTokenFicha] = useState<string | null>(null);
+  const pollingRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (pollingRef.current) clearInterval(pollingRef.current);
+    };
+  }, []);
 
   const selecionarOpcao = (stepId: QuizStep['id'], value: string) => {
     setRespostas((prev) => ({ ...prev, [stepId]: value }));
@@ -357,8 +386,46 @@ export default function QuizSstPage() {
     setEtapa(8);
   };
 
-  const handleContratarDiagnostico = async () => {
+  const handleAbrirCheckout = () => {
     setErroCheckout(null);
+    setModalCheckoutAberto(true);
+  };
+
+  const iniciarPollingPagamento = (pedidoId: string, tokenFallback?: string) => {
+    if (pollingRef.current) clearInterval(pollingRef.current);
+    pollingRef.current = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/pagamento?pedido_id=${pedidoId}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.pago) {
+            setPagamentoConcluido(true);
+            if (pollingRef.current) clearInterval(pollingRef.current);
+            const finalToken = data.token_ficha || tokenFallback;
+            if (finalToken) {
+              setTokenFicha(finalToken);
+              setTimeout(() => {
+                window.location.href = `/ficha/${finalToken}`;
+              }, 1200);
+            }
+          }
+        }
+      } catch {
+        // Ignora falha transitória de polling
+      }
+    }, 3500);
+  };
+
+  const handleGerarPix = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErroCheckout(null);
+
+    const cleanDoc = docPagador.replace(/\D/g, '');
+    if (cleanDoc.length !== 11 && cleanDoc.length !== 14) {
+      setErroCheckout('Informe um CPF (11 dígitos) ou CNPJ (14 dígitos) válido para gerar o PIX.');
+      return;
+    }
+
     setGerandoCheckout(true);
 
     try {
@@ -368,6 +435,8 @@ export default function QuizSstPage() {
         body: JSON.stringify({
           plano: 'completo',
           empresa: nomeLead.trim(),
+          cnpj: cleanDoc.length === 14 ? cleanDoc : undefined,
+          documento: cleanDoc,
           score: scoreCalculado,
           respostas_questionario: {
             temPgr: respostas.temPgr,
@@ -385,18 +454,35 @@ export default function QuizSstPage() {
       });
 
       const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.erro || 'Não foi possível gerar o PIX. Verifique o CPF/CNPJ informado.');
+      }
+
+      if (data.token_ficha) setTokenFicha(data.token_ficha);
+
+      if (data.pago && data.token_ficha) {
+        setPagamentoConcluido(true);
+        window.location.href = `/ficha/${data.token_ficha}`;
+        return;
+      }
+
+      if (data.pix_copia_cola || data.pix_qr_code) {
+        setPixCopiaCola(data.pix_copia_cola || '');
+        setPixQrCode(data.pix_qr_code || '');
+        if (data.pedido_id) {
+          iniciarPollingPagamento(data.pedido_id, data.token_ficha);
+        }
+        return;
+      }
+
       if (data.token_ficha) {
         window.location.href = `/ficha/${data.token_ficha}/pagamento`;
         return;
       }
-      if (data.checkout_url) {
-        window.location.href = data.checkout_url;
-        return;
-      }
 
-      throw new Error(data.erro || 'Não foi possível iniciar o checkout agora.');
+      throw new Error('Não foi possível iniciar o checkout agora.');
     } catch (err: any) {
-      setErroCheckout(err.message || 'Erro ao gerar link de diagnóstico.');
+      setErroCheckout(err.message || 'Erro ao gerar PIX.');
     } finally {
       setGerandoCheckout(false);
     }
@@ -665,17 +751,130 @@ export default function QuizSstPage() {
               empresaNome={nomeLead.trim()}
               pontosCriticos={pontosCriticos}
               onEditarRespostas={() => setEtapa(0)}
-              onContratarDiagnostico={handleContratarDiagnostico}
+              onContratarDiagnostico={handleAbrirCheckout}
             />
-
-            {gerandoCheckout && (
-              <div className="text-center text-xs font-semibold text-[#1d64f2]">
-                Gerando seu ambiente seguro de pagamento...
-              </div>
-            )}
           </div>
         )}
       </main>
+
+      {/* MODAL PIX R$ 19,90 (CPF/CNPJ EXIGIDO PELO BANCO CENTRAL / ASAAS) */}
+      {modalCheckoutAberto && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-5 relative">
+            <button
+              type="button"
+              onClick={() => setModalCheckoutAberto(false)}
+              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center cursor-pointer"
+              aria-label="Fechar"
+            >
+              ✕
+            </button>
+
+            <div className="space-y-1 pr-6">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#1d64f2] bg-blue-50 px-2.5 py-0.5 rounded-full">
+                Diagnóstico Completo • R$ 19,90
+              </span>
+              <h3 className="text-xl font-black text-[#0a1317]">
+                {pagamentoConcluido
+                  ? 'Pagamento Confirmado!'
+                  : pixCopiaCola
+                  ? 'Escaneie ou copie o PIX'
+                  : 'Informe seu CPF ou CNPJ'}
+              </h3>
+              <p className="text-xs text-slate-500">
+                {pagamentoConcluido
+                  ? 'Redirecionando para o seu diagnóstico...'
+                  : pixCopiaCola
+                  ? 'Após o pagamento, a liberação acontece automaticamente em segundos.'
+                  : 'O Banco Central exige CPF ou CNPJ do pagador para emitir a cobrança PIX oficial.'}
+              </p>
+            </div>
+
+            {pagamentoConcluido ? (
+              <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-5 text-center space-y-2">
+                <div className="text-3xl">✅</div>
+                <p className="text-sm font-bold text-emerald-800">PIX aprovado com sucesso!</p>
+                {tokenFicha && (
+                  <a
+                    href={`/ficha/${tokenFicha}`}
+                    className="inline-block mt-2 bg-emerald-600 text-white font-bold text-xs px-5 py-2.5 rounded-xl"
+                  >
+                    Acessar Diagnóstico Agora →
+                  </a>
+                )}
+              </div>
+            ) : pixCopiaCola ? (
+              <div className="space-y-4">
+                {pixQrCode && (
+                  <div className="flex justify-center bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={pixQrCode.startsWith('data:') ? pixQrCode : `data:image/png;base64,${pixQrCode}`}
+                      alt="QR Code PIX"
+                      className="w-48 h-48 object-contain"
+                    />
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <textarea
+                    readOnly
+                    value={pixCopiaCola}
+                    rows={3}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-mono text-slate-700 resize-none focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(pixCopiaCola);
+                      setCopiado(true);
+                      setTimeout(() => setCopiado(false), 2500);
+                    }}
+                    className="w-full bg-[#1d64f2] hover:bg-[#1554d6] text-white font-bold py-3.5 rounded-xl text-sm transition cursor-pointer"
+                  >
+                    {copiado ? '✓ Código PIX Copiado!' : 'Copiar Código PIX Copia e Cola'}
+                  </button>
+                </div>
+
+                <p className="text-center text-[11px] text-slate-400">
+                  Aguardando confirmação automática do pagamento...
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleGerarPix} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    CPF ou CNPJ do Pagador
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={18}
+                    value={docPagador}
+                    onChange={(e) => setDocPagador(formatarCpfCnpj(e.target.value))}
+                    placeholder="000.000.000-00 ou 00.000.000/0000-00"
+                    className="w-full rounded-xl border-2 border-slate-200 bg-slate-50 px-4 py-3 text-sm font-mono text-[#0a1317] focus:border-[#1d64f2] focus:bg-white focus:outline-none"
+                  />
+                </div>
+
+                {erroCheckout && (
+                  <div className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
+                    {erroCheckout}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={gerandoCheckout}
+                  className="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black py-4 rounded-xl text-sm sm:text-base shadow-md transition cursor-pointer disabled:opacity-60"
+                >
+                  {gerandoCheckout ? 'Gerando PIX oficial...' : 'GERAR PIX DE R$ 19,90 →'}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
