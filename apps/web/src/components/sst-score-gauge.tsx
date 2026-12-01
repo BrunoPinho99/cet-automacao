@@ -265,47 +265,58 @@ export function SstScoreGauge({
           )}
         </div>
 
-        {/* CARD CTA: GERAR DIAGNÓSTICO POR R$ 19,90 */}
-        <div className="bg-gradient-to-br from-blue-50 via-white to-blue-50/50 rounded-2xl p-5 sm:p-6 border-2 border-blue-600/30 shadow-xs relative">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider">
-                <span>Relatório Executivo Completo + Ficha Estratégica</span>
+        {/* CARD CTA FORTE E DE ALTA CONVERSÃO: GERAR DIAGNÓSTICO POR R$ 19,90 */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#061533] via-[#0b2a66] to-[#0056ff] p-6 sm:p-7 text-white shadow-xl border border-blue-400/30">
+          <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-emerald-400/15 blur-2xl pointer-events-none" />
+
+          <div className="relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+            <div className="space-y-2.5">
+              <div className="inline-flex items-center gap-1.5 bg-amber-400 text-slate-950 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider shadow-xs">
+                <span>🔥 Oferta Especial • 80% OFF</span>
               </div>
-              <h4 className="text-lg font-bold text-slate-900 tracking-tight">
-                Receba o Diagnóstico Completo da sua Empresa
+              <h4 className="text-xl sm:text-2xl font-black text-white tracking-tight leading-snug">
+                Proteja sua Empresa e Libere o Diagnóstico Completo Agora
               </h4>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-md">
-                Seus dados cadastrais já ficam vinculados. Acesse o questionário com as perguntas estratégicas de SST da sua empresa para emissão do laudo técnico individualizado.
-              </p>
+              <ul className="space-y-1.5 text-xs sm:text-sm text-blue-100">
+                <li className="flex items-center gap-2">
+                  <span className="text-emerald-400 font-bold">✓</span>
+                  <span>Mapeamento exato das multas e riscos no eSocial</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="text-emerald-400 font-bold">✓</span>
+                  <span>Plano de ação imediato para PGR, PCMSO e ASOs</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="text-emerald-400 font-bold">✓</span>
+                  <span>Laudo técnico individualizado liberado na hora</span>
+                </li>
+              </ul>
             </div>
 
-            <div className="text-left sm:text-right shrink-0">
-              <div className="text-xs text-slate-400 line-through">
+            <div className="text-left sm:text-right shrink-0 bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl px-5 py-3.5 w-full sm:w-auto">
+              <div className="text-xs text-blue-200 line-through">
                 De R$ 99,00
               </div>
-              <div className="text-2xl sm:text-3xl font-black text-blue-700">
+              <div className="text-3xl sm:text-4xl font-black text-emerald-400 tracking-tight">
                 R$ 19,90
               </div>
-              <div className="text-[10px] text-slate-500 font-medium">
-                Taxa única no PIX ou Cartão
+              <div className="text-[11px] text-blue-100 font-semibold">
+                Taxa única • Acesso imediato
               </div>
             </div>
           </div>
 
-
-
-          {/* Botão de Ação CTA */}
-          <div className="mt-5">
+          {/* Botão de Ação CTA de Alto Contraste */}
+          <div className="relative mt-6 space-y-2.5">
             {checkoutUrl ? (
               <a
                 href={checkoutUrl}
                 target={checkoutUrl.startsWith('#') ? undefined : '_blank'}
                 rel={checkoutUrl.startsWith('#') ? undefined : 'noopener noreferrer'}
-                className="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-3.5 px-6 rounded-xl text-sm sm:text-base transition-all shadow-md hover:shadow-lg text-center"
+                className="w-full inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 active:scale-[0.99] text-slate-950 font-black py-4 px-6 rounded-xl text-base sm:text-lg transition-all shadow-[0_10px_30px_-5px_rgba(16,185,129,0.7)] text-center"
               >
-                <span>Desbloquear Diagnóstico Completo por R$ 19,90</span>
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                <span>LIBERAR DIAGNÓSTICO COMPLETO POR R$ 19,90</span>
+                <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>
               </a>
@@ -313,14 +324,17 @@ export function SstScoreGauge({
               <button
                 type="button"
                 onClick={onContratarDiagnostico}
-                className="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-3.5 px-6 rounded-xl text-sm sm:text-base transition-all shadow-md hover:shadow-lg text-center cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 active:scale-[0.99] text-slate-950 font-black py-4 px-6 rounded-xl text-base sm:text-lg transition-all shadow-[0_10px_30px_-5px_rgba(16,185,129,0.7)] text-center cursor-pointer"
               >
-                <span>Gerar Diagnóstico Completo por Apenas R$ 19,90</span>
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                <span>LIBERAR DIAGNÓSTICO COMPLETO POR R$ 19,90</span>
+                <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>
               </button>
             )}
+            <p className="text-center text-[11px] text-blue-100/90 font-medium">
+              🔒 Pagamento 100% seguro via PIX ou Cartão • Liberação automática após confirmação
+            </p>
           </div>
         </div>
       </div>
