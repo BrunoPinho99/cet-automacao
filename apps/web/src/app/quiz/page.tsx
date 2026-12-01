@@ -244,12 +244,12 @@ function formatarTelefoneInput(valor: string) {
 export default function QuizSstPage() {
   const [etapa, setEtapa] = useState<number>(0); // 0..5 = perguntas, 6 = nome/whats, 7 = loading, 8 = score
   const [respostas, setRespostas] = useState({
-    perfilEmpresa: 'escritorio',
-    qtdColaboradores: '1_5' as '1_5' | '6_20' | '21_50' | '50_plus',
-    temPgr: 'nao_possui' as 'vigente' | 'vencido' | 'nao_possui' | 'nao_sei',
-    temPcmso: 'nao_possui' as 'vigente' | 'vencido' | 'nao_possui' | 'nao_sei',
-    temAso: 'parcial' as 'em_dia' | 'parcial' | 'nao_realiza',
-    enviaEsocial: 'nunca_enviou' as 'transmite' | 'pendente' | 'nunca_enviou',
+    perfilEmpresa: '',
+    qtdColaboradores: '' as '' | '1_5' | '6_20' | '21_50' | '50_plus',
+    temPgr: '' as '' | 'vigente' | 'vencido' | 'nao_possui' | 'nao_sei',
+    temPcmso: '' as '' | 'vigente' | 'vencido' | 'nao_possui' | 'nao_sei',
+    temAso: '' as '' | 'em_dia' | 'parcial' | 'nao_realiza',
+    enviaEsocial: '' as '' | 'transmite' | 'pendente' | 'nunca_enviou',
   });
 
   const [nomeLead, setNomeLead] = useState('');
@@ -550,11 +550,15 @@ export default function QuizSstPage() {
               </div>
             )}
 
-            {/* Botão Continuar azul full-width (igual à referência) */}
+            {/* Botão Continuar azul full-width (só habilita após selecionar uma opção) */}
             <button
               type="button"
-              onClick={() => setEtapa((prev) => Math.min(6, prev + 1))}
-              className="w-full bg-[#1d64f2] hover:bg-[#1554d6] active:scale-[0.99] text-white font-bold py-4 rounded-xl text-sm sm:text-base shadow-sm transition cursor-pointer"
+              disabled={!respostas[currentStep.id]}
+              onClick={() => {
+                if (!respostas[currentStep.id]) return;
+                setEtapa((prev) => Math.min(6, prev + 1));
+              }}
+              className="w-full bg-[#1d64f2] hover:bg-[#1554d6] active:scale-[0.99] text-white font-bold py-4 rounded-xl text-sm sm:text-base shadow-sm transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#1d64f2]"
             >
               Continuar
             </button>
