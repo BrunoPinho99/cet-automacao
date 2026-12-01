@@ -362,7 +362,7 @@ export default function QuizSstPage() {
         telefone: whatsappLead,
         email: emailLimpo,
         cnpj: empresaSelecionada?.cnpj,
-        canal: 'quiz_subdominio',
+        canal: 'quiz_web',
         primeira_intencao: 'score_sst_quiz',
       }),
     }).catch((err) => console.warn('Registro de lead quiz:', err));
