@@ -1,180 +1,233 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
-import { SstScoreGauge } from '@/components/sst-score-gauge';
 import {
-  QuizOptionImage,
-  QuizStepHeroImage,
-  type QuizIllustrationKey,
-} from './quiz-illustrations';
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  Store,
+  HardHat,
+  Stethoscope,
+  Users,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  HelpCircle,
+  FileCheck2,
+  HeartPulse,
+  Send,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
+import { SstScoreGauge } from '@/components/sst-score-gauge';
 
-interface QuizOption {
+interface VisualOption {
   value: string;
   label: string;
-  subtitle: string;
-  illustration: QuizIllustrationKey;
+  subtitle?: string;
+  icon: React.ReactNode;
+  iconBg?: string;
 }
 
 interface QuizStep {
-  id: 'qtdColaboradores' | 'temPgr' | 'temPcmso' | 'temAso' | 'enviaEsocial' | 'ltcatEHistorico';
-  options: QuizOption[];
+  id: 'perfilEmpresa' | 'qtdColaboradores' | 'temPgr' | 'temPcmso' | 'temAso' | 'enviaEsocial';
+  layout: 'grid-photo' | 'list-icon';
+  titleBefore: string;
+  titleHighlight: string;
+  subtitle: string;
+  options: VisualOption[];
 }
 
 const QUIZ_STEPS: QuizStep[] = [
   {
+    id: 'perfilEmpresa',
+    layout: 'grid-photo',
+    titleBefore: 'Descubra o risco de multa na sua empresa',
+    titleHighlight: 'AGORA!',
+    subtitle: 'Selecione o perfil do seu negócio para continuar.',
+    options: [
+      {
+        value: 'escritorio',
+        label: 'Escritório',
+        icon: <Building2 className="w-12 h-12 text-white drop-shadow-xs" strokeWidth={1.7} />,
+      },
+      {
+        value: 'comercio',
+        label: 'Comércio',
+        icon: <Store className="w-12 h-12 text-white drop-shadow-xs" strokeWidth={1.7} />,
+      },
+      {
+        value: 'industria',
+        label: 'Obra / Indústria',
+        icon: <HardHat className="w-12 h-12 text-white drop-shadow-xs" strokeWidth={1.7} />,
+      },
+      {
+        value: 'saude',
+        label: 'Clínica / Saúde',
+        icon: <Stethoscope className="w-12 h-12 text-white drop-shadow-xs" strokeWidth={1.7} />,
+      },
+    ],
+  },
+  {
     id: 'qtdColaboradores',
+    layout: 'grid-photo',
+    titleBefore: 'Quantas pessoas trabalham com você',
+    titleHighlight: 'hoje?',
+    subtitle: 'Toque no tamanho da sua equipe para avançar.',
     options: [
       {
         value: '1_5',
-        label: '1 a 5 colaboradores',
-        subtitle: 'Operação enxuta ou ME/EPP',
-        illustration: 'team_small',
+        label: '1 a 5 pessoas',
+        icon: <Users className="w-11 h-11 text-white" strokeWidth={1.7} />,
       },
       {
         value: '6_20',
-        label: '6 a 20 colaboradores',
-        subtitle: 'Equipe em expansão com rotinas de RH',
-        illustration: 'team_growing',
+        label: '6 a 20 pessoas',
+        icon: <Users className="w-12 h-12 text-white" strokeWidth={1.8} />,
       },
       {
         value: '21_50',
-        label: '21 a 50 colaboradores',
-        subtitle: 'Média operação com múltiplos cargos',
-        illustration: 'team_medium',
+        label: '21 a 50 pessoas',
+        icon: <Building2 className="w-11 h-11 text-white" strokeWidth={1.7} />,
       },
       {
         value: '50_plus',
-        label: 'Mais de 50 colaboradores',
-        subtitle: 'Operação robusta ou multi-unidades',
-        illustration: 'team_large',
+        label: 'Mais de 50',
+        icon: <Building2 className="w-12 h-12 text-white" strokeWidth={1.8} />,
       },
     ],
   },
   {
     id: 'temPgr',
+    layout: 'list-icon',
+    titleBefore: 'Sua empresa já tem o',
+    titleHighlight: 'PGR (NR-01)?',
+    subtitle: 'É o programa obrigatório de gerenciamento de riscos.',
     options: [
       {
         value: 'vigente',
-        label: 'Sim, vigente e atualizado',
-        subtitle: 'Inventário de riscos e plano de ação em dia',
-        illustration: 'pgr_ok',
+        label: 'Sim, está em dia',
+        subtitle: 'Documento vigente e atualizado',
+        icon: <CheckCircle2 className="w-6 h-6 text-emerald-600" />,
+        iconBg: 'bg-emerald-50',
       },
       {
         value: 'vencido',
-        label: 'Temos, mas está vencido',
-        subtitle: 'Precisa de revisão ou renovação anual',
-        illustration: 'pgr_expired',
+        label: 'Temos, mas venceu',
+        subtitle: 'Precisa de renovação anual',
+        icon: <Clock className="w-6 h-6 text-amber-600" />,
+        iconBg: 'bg-amber-50',
       },
       {
         value: 'nao_possui',
-        label: 'Não possuímos ainda',
-        subtitle: 'Nunca foi elaborado para a empresa',
-        illustration: 'pgr_missing',
+        label: 'Ainda não temos',
+        subtitle: 'Nunca foi feito para a empresa',
+        icon: <AlertCircle className="w-6 h-6 text-rose-600" />,
+        iconBg: 'bg-rose-50',
       },
       {
         value: 'nao_sei',
         label: 'Não sei informar',
-        subtitle: 'Não temos certeza se está ativo',
-        illustration: 'pgr_unsure',
+        subtitle: 'Não tenho certeza se está ativo',
+        icon: <HelpCircle className="w-6 h-6 text-[#1d64f2]" />,
+        iconBg: 'bg-blue-50',
       },
     ],
   },
   {
     id: 'temPcmso',
+    layout: 'list-icon',
+    titleBefore: 'E o',
+    titleHighlight: 'PCMSO (NR-07)?',
+    subtitle: 'Programa médico obrigatório para empresas com funcionários.',
     options: [
       {
         value: 'vigente',
-        label: 'Sim, vigente e assinado',
-        subtitle: 'Coordenado por médico do trabalho',
-        illustration: 'pcmso_ok',
+        label: 'Sim, assinado por médico',
+        subtitle: 'Em dia e dentro da validade',
+        icon: <FileCheck2 className="w-6 h-6 text-emerald-600" />,
+        iconBg: 'bg-emerald-50',
       },
       {
         value: 'vencido',
         label: 'Está vencido',
-        subtitle: 'Passou da validade anual obrigatória',
-        illustration: 'pcmso_expired',
+        subtitle: 'Passou do prazo de 12 meses',
+        icon: <Clock className="w-6 h-6 text-amber-600" />,
+        iconBg: 'bg-amber-50',
       },
       {
         value: 'nao_possui',
         label: 'Não possuímos PCMSO',
-        subtitle: 'Sem programa médico ativo no momento',
-        illustration: 'pcmso_missing',
+        subtitle: 'Sem programa médico ativo',
+        icon: <AlertCircle className="w-6 h-6 text-rose-600" />,
+        iconBg: 'bg-rose-50',
       },
       {
         value: 'nao_sei',
-        label: 'Não sei informar',
-        subtitle: 'Preciso confirmar com a contabilidade/RH',
-        illustration: 'pcmso_unsure',
+        label: 'Não sei dizer',
+        subtitle: 'Preciso confirmar com a contabilidade',
+        icon: <HelpCircle className="w-6 h-6 text-[#1d64f2]" />,
+        iconBg: 'bg-blue-50',
       },
     ],
   },
   {
     id: 'temAso',
+    layout: 'list-icon',
+    titleBefore: 'Os exames médicos (ASO) estão',
+    titleHighlight: 'em dia?',
+    subtitle: 'Admissionais, periódicos e demissionais da equipe.',
     options: [
       {
         value: 'em_dia',
-        label: 'Todos em dia',
-        subtitle: 'Admissionais, periódicos e demissionais ok',
-        illustration: 'aso_ok',
+        label: 'Sim, todos em dia',
+        subtitle: 'Equipe 100% acompanhada',
+        icon: <HeartPulse className="w-6 h-6 text-emerald-600" />,
+        iconBg: 'bg-emerald-50',
       },
       {
         value: 'parcial',
-        label: 'Fazemos parcialmente',
-        subtitle: 'Alguns exames periódicos em atraso',
-        illustration: 'aso_partial',
+        label: 'Fazemos só às vezes',
+        subtitle: 'Alguns periódicos estão atrasados',
+        icon: <Clock className="w-6 h-6 text-amber-600" />,
+        iconBg: 'bg-amber-50',
       },
       {
         value: 'nao_realiza',
-        label: 'Não realizamos ASO',
-        subtitle: 'Ainda não há controle clínico ocupacional',
-        illustration: 'aso_none',
+        label: 'Não realizamos exames',
+        subtitle: 'Ainda não temos controle clínico',
+        icon: <AlertCircle className="w-6 h-6 text-rose-600" />,
+        iconBg: 'bg-rose-50',
       },
     ],
   },
   {
     id: 'enviaEsocial',
+    layout: 'list-icon',
+    titleBefore: 'Vocês enviam os eventos ao',
+    titleHighlight: 'eSocial?',
+    subtitle: 'Transmissão mensal obrigatória (S-2210, S-2220 e S-2240).',
     options: [
       {
         value: 'transmite',
-        label: 'Sim, transmitimos em dia',
-        subtitle: 'Eventos S-2210, S-2220 e S-2240 enviados',
-        illustration: 'esocial_ok',
+        label: 'Sim, tudo transmitido',
+        subtitle: 'Envios em dia sem pendências',
+        icon: <Send className="w-6 h-6 text-emerald-600" />,
+        iconBg: 'bg-emerald-50',
       },
       {
         value: 'pendente',
         label: 'Temos pendências',
-        subtitle: 'Envio parcial ou com inconsistências',
-        illustration: 'esocial_pending',
+        subtitle: 'Envio parcial ou com erros',
+        icon: <Clock className="w-6 h-6 text-amber-600" />,
+        iconBg: 'bg-amber-50',
       },
       {
         value: 'nunca_enviou',
         label: 'Nunca enviamos',
-        subtitle: 'Empresa ainda não transmitiu SST ao eSocial',
-        illustration: 'esocial_never',
-      },
-    ],
-  },
-  {
-    id: 'ltcatEHistorico',
-    options: [
-      {
-        value: 'ok',
-        label: 'LTCAT vigente e sem autuações',
-        subtitle: 'Documentação previdenciária em conformidade',
-        illustration: 'ltcat_ok',
-      },
-      {
-        value: 'sem_ltcat',
-        label: 'Sem LTCAT atualizado',
-        subtitle: 'Ainda não temos laudo previdenciário vigente',
-        illustration: 'ltcat_missing',
-      },
-      {
-        value: 'com_historico',
-        label: 'Já houve notificação ou acidente',
-        subtitle: 'Histórico recente de fiscalização ou afastamento',
-        illustration: 'ltcat_incident',
+        subtitle: 'Empresa ainda não transmite SST',
+        icon: <AlertCircle className="w-6 h-6 text-rose-600" />,
+        iconBg: 'bg-rose-50',
       },
     ],
   },
@@ -189,22 +242,20 @@ function formatarTelefoneInput(valor: string) {
 }
 
 export default function QuizSstPage() {
-  const [etapa, setEtapa] = useState<number>(0); // 0..5 = perguntas, 6 = dados lead, 7 = analisando, 8 = resultado
+  const [etapa, setEtapa] = useState<number>(0); // 0..5 = perguntas, 6 = nome/whats, 7 = loading, 8 = score
   const [respostas, setRespostas] = useState({
+    perfilEmpresa: 'escritorio',
     qtdColaboradores: '1_5' as '1_5' | '6_20' | '21_50' | '50_plus',
     temPgr: 'nao_possui' as 'vigente' | 'vencido' | 'nao_possui' | 'nao_sei',
     temPcmso: 'nao_possui' as 'vigente' | 'vencido' | 'nao_possui' | 'nao_sei',
     temAso: 'parcial' as 'em_dia' | 'parcial' | 'nao_realiza',
     enviaEsocial: 'nunca_enviou' as 'transmite' | 'pendente' | 'nunca_enviou',
-    ltcatEHistorico: 'sem_ltcat' as 'ok' | 'sem_ltcat' | 'com_historico',
   });
 
-  // Dados de captação do lead
   const [nomeLead, setNomeLead] = useState('');
   const [whatsappLead, setWhatsappLead] = useState('');
   const [erroForm, setErroForm] = useState<string | null>(null);
 
-  // Resultado Score
   const [scoreCalculado, setScoreCalculado] = useState<number>(0);
   const [pontosCriticos, setPontosCriticos] = useState<string[]>([]);
   const [gerandoCheckout, setGerandoCheckout] = useState(false);
@@ -214,7 +265,7 @@ export default function QuizSstPage() {
     setRespostas((prev) => ({ ...prev, [stepId]: value }));
     setTimeout(() => {
       setEtapa((prev) => Math.min(6, prev + 1));
-    }, 180);
+    }, 220);
   };
 
   const calcularScoreFinal = () => {
@@ -222,24 +273,24 @@ export default function QuizSstPage() {
     const pontos: string[] = [];
 
     if (respostas.temPgr === 'nao_possui') {
-      nota -= 26;
+      nota -= 28;
       pontos.push('Ausência de PGR (NR-01)');
     } else if (respostas.temPgr === 'vencido') {
-      nota -= 16;
+      nota -= 18;
       pontos.push('PGR Vencido / Desatualizado');
     } else if (respostas.temPgr === 'nao_sei') {
-      nota -= 12;
+      nota -= 14;
       pontos.push('PGR Não Comprovado');
     }
 
     if (respostas.temPcmso === 'nao_possui') {
-      nota -= 22;
+      nota -= 24;
       pontos.push('Ausência de PCMSO (NR-07)');
     } else if (respostas.temPcmso === 'vencido') {
-      nota -= 14;
+      nota -= 15;
       pontos.push('PCMSO Vencido');
     } else if (respostas.temPcmso === 'nao_sei') {
-      nota -= 10;
+      nota -= 12;
       pontos.push('PCMSO Não Comprovado');
     }
 
@@ -259,12 +310,9 @@ export default function QuizSstPage() {
       pontos.push('eSocial SST Pendente de Regularização');
     }
 
-    if (respostas.ltcatEHistorico === 'sem_ltcat') {
-      nota -= 10;
-      pontos.push('Ausência de LTCAT / Laudo de Riscos');
-    } else if (respostas.ltcatEHistorico === 'com_historico') {
-      nota -= 18;
-      pontos.push('Ausência de LTCAT + Histórico de Fiscalização/Acidente');
+    if (respostas.perfilEmpresa === 'industria' && (respostas.temPgr !== 'vigente' || respostas.temPcmso !== 'vigente')) {
+      nota -= 6;
+      pontos.push('Setor com Grau de Risco Elevado');
     }
 
     return {
@@ -278,19 +326,18 @@ export default function QuizSstPage() {
     setErroForm(null);
 
     if (!nomeLead.trim()) {
-      setErroForm('Informe seu nome para gerar o resultado.');
+      setErroForm('Digite seu nome para ver o resultado.');
       return;
     }
 
     const cleanPhone = whatsappLead.replace(/\D/g, '');
     if (cleanPhone.length < 10) {
-      setErroForm('Informe um WhatsApp válido com DDD (ex: 11 99999-9999).');
+      setErroForm('Digite um WhatsApp válido com DDD.');
       return;
     }
 
     setEtapa(7);
 
-    // Envia captação do lead em segundo plano
     fetch('/api/leads', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -302,7 +349,7 @@ export default function QuizSstPage() {
       }),
     }).catch((err) => console.warn('Registro de lead quiz:', err));
 
-    await new Promise((resolve) => setTimeout(resolve, 900));
+    await new Promise((resolve) => setTimeout(resolve, 1100));
 
     const resultado = calcularScoreFinal();
     setScoreCalculado(resultado.score);
@@ -315,9 +362,6 @@ export default function QuizSstPage() {
     setGerandoCheckout(true);
 
     try {
-      const temLtcat = respostas.ltcatEHistorico === 'ok' ? 'vigente' : 'nao_possui';
-      const teveAcidenteOuFiscalizacao = respostas.ltcatEHistorico === 'com_historico' ? 'sim' : 'nao';
-
       const res = await fetch('/api/pagamento', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -328,11 +372,11 @@ export default function QuizSstPage() {
           respostas_questionario: {
             temPgr: respostas.temPgr,
             temPcmso: respostas.temPcmso,
-            temLtcat,
+            temLtcat: 'nao_possui',
             temAso: respostas.temAso,
             enviaEsocial: respostas.enviaEsocial,
             qtdColaboradores: respostas.qtdColaboradores,
-            teveAcidenteOuFiscalizacao,
+            teveAcidenteOuFiscalizacao: 'nao',
           },
           whatsapp: whatsappLead,
           nome: nomeLead.trim(),
@@ -352,205 +396,254 @@ export default function QuizSstPage() {
 
       throw new Error(data.erro || 'Não foi possível iniciar o checkout agora.');
     } catch (err: any) {
-      setErroCheckout(err.message || 'Erro ao gerar link de diagnóstico. Tente novamente.');
+      setErroCheckout(err.message || 'Erro ao gerar link de diagnóstico.');
     } finally {
       setGerandoCheckout(false);
     }
   };
 
-  const totalEtapasVisuais = 7;
-  const progressoPercent = etapa <= 6 ? Math.round(((etapa + 1) / totalEtapasVisuais) * 100) : 100;
+  const totalEtapas = 7;
+  const progresso = etapa <= 6 ? Math.round(((etapa + 1) / totalEtapas) * 100) : 100;
   const currentStep = etapa < QUIZ_STEPS.length ? QUIZ_STEPS[etapa] : null;
 
   return (
-    <div className="min-h-screen bg-[#f1f4f7] text-[#0a1317] flex flex-col">
-      {/* Header minimalista */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#dee3e9]">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-cet.png" alt="CET" className="w-9 h-9 rounded-xl object-contain" />
-            <div>
-              <span className="block text-sm font-bold text-[#0a1317] leading-tight">
-                CET Diagnóstico SST
-              </span>
-              <span className="block text-[11px] text-[#5d6c7b]">
-                Quiz Rápido de Conformidade
-              </span>
+    <div className="min-h-screen bg-white text-[#0a1317] flex flex-col">
+      {/* Topo estilo funil mobile-first */}
+      <div className="w-full max-w-md mx-auto px-5 pt-5 pb-2">
+        <div className="flex items-center gap-3">
+          {etapa > 0 && etapa <= 6 ? (
+            <button
+              type="button"
+              onClick={() => setEtapa((prev) => Math.max(0, prev - 1))}
+              className="p-1.5 -ml-1.5 rounded-full text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+              aria-label="Voltar"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+          ) : (
+            <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo-cet.png" alt="CET" className="w-full h-full object-contain" />
             </div>
-          </div>
+          )}
 
-          <Link
-            href="https://cetdiagnostico.com.br"
-            className="text-xs font-semibold text-[#5d6c7b] hover:text-[#0064e0] transition"
-          >
-            Site oficial →
-          </Link>
+          {etapa <= 6 && (
+            <div className="flex-1 h-2 bg-[#e8eef7] rounded-full overflow-hidden">
+              <div
+                className="h-full bg-[#1d64f2] rounded-full transition-all duration-300 ease-out"
+                style={{ width: `${progresso}%` }}
+              />
+            </div>
+          )}
         </div>
+      </div>
 
-        {/* Barra de progresso */}
-        {etapa <= 6 && (
-          <div className="w-full h-1.5 bg-[#dee3e9]">
-            <div
-              className="h-full bg-[#0064e0] transition-all duration-300 ease-out"
-              style={{ width: `${progressoPercent}%` }}
-            />
-          </div>
-        )}
-      </header>
-
-      <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-        {/* ETAPAS 0..5: PERGUNTAS COM IMAGEM */}
+      {/* Conteúdo central */}
+      <main className={`flex-1 w-full mx-auto px-5 py-4 ${etapa === 8 ? 'max-w-3xl' : 'max-w-md'}`}>
+        {/* PERGUNTAS 0..5 */}
         {currentStep && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between text-xs font-semibold text-[#5d6c7b]">
-              <span>
-                Pergunta {etapa + 1} de {QUIZ_STEPS.length}
+            {/* Pill verde amigável */}
+            <div className="flex justify-center">
+              <span className="inline-flex items-center gap-1.5 bg-[#e6f9ef] text-[#0d9456] px-4 py-1.5 rounded-full text-xs font-semibold">
+                <span>⏳</span>
+                <span>O questionário leva menos de 1 minuto.</span>
               </span>
-              <span>{progressoPercent}% concluído</span>
             </div>
 
-            <QuizStepHeroImage stepIndex={etapa} />
+            {/* Título com destaque azul */}
+            <div className="text-center space-y-2">
+              <h1 className="text-[26px] sm:text-[28px] font-extrabold text-[#0a1317] leading-tight tracking-tight">
+                {currentStep.titleBefore}{' '}
+                <span className="text-[#1d64f2]">{currentStep.titleHighlight}</span>
+              </h1>
+              <p className="text-sm text-slate-500">{currentStep.subtitle}</p>
+            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {currentStep.options.map((opt) => {
-                const selected = respostas[currentStep.id] === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => selecionarOpcao(currentStep.id, opt.value)}
-                    className={`group text-left bg-white rounded-2xl p-4 border-2 transition-all cursor-pointer hover:shadow-md ${
-                      selected
-                        ? 'border-[#0064e0] ring-2 ring-[#0064e0]/15 shadow-sm'
-                        : 'border-[#dee3e9] hover:border-[#0064e0]/50'
-                    }`}
-                  >
-                    <div className="mb-3 overflow-hidden rounded-xl">
-                      <QuizOptionImage
-                        type={opt.illustration}
-                        className="w-full h-28 object-cover transition-transform duration-200 group-hover:scale-[1.02]"
-                      />
-                    </div>
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="font-bold text-sm sm:text-base text-[#0a1317] group-hover:text-[#0064e0] transition">
+            {/* Layout 2 colunas com card azul (igual à referência) */}
+            {currentStep.layout === 'grid-photo' && (
+              <div className="grid grid-cols-2 gap-3.5">
+                {currentStep.options.map((opt) => {
+                  const selected = respostas[currentStep.id] === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => selecionarOpcao(currentStep.id, opt.value)}
+                      className={`group rounded-2xl overflow-hidden border-2 transition-all cursor-pointer flex flex-col shadow-xs hover:shadow-md ${
+                        selected
+                          ? 'border-[#0a1317] ring-2 ring-[#1d64f2]/30 scale-[1.01]'
+                          : 'border-transparent hover:border-[#1d64f2]/60'
+                      }`}
+                    >
+                      {/* Área visual superior */}
+                      <div className="w-full h-32 bg-gradient-to-b from-[#4f8df9] to-[#2563eb] flex items-center justify-center relative overflow-hidden">
+                        <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-white/10" />
+                        <div className="absolute -bottom-6 -left-6 w-20 h-20 rounded-full bg-white/10" />
+                        <div className="w-20 h-20 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/20 flex items-center justify-center group-hover:scale-105 transition-transform">
+                          {opt.icon}
+                        </div>
+                      </div>
+
+                      {/* Barra inferior azul com radio */}
+                      <div className="w-full bg-[#1d64f2] text-white px-3 py-3 flex items-center gap-2 text-left">
+                        <span
+                          className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                            selected ? 'border-white bg-white/20' : 'border-white/75'
+                          }`}
+                        >
+                          {selected && <span className="w-2 h-2 rounded-full bg-white" />}
+                        </span>
+                        <span className="text-xs sm:text-sm font-bold leading-tight truncate">
+                          {opt.label}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Layout lista com ícones amigáveis */}
+            {currentStep.layout === 'list-icon' && (
+              <div className="space-y-3">
+                {currentStep.options.map((opt) => {
+                  const selected = respostas[currentStep.id] === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => selecionarOpcao(currentStep.id, opt.value)}
+                      className={`w-full text-left rounded-2xl border-2 p-3.5 flex items-center gap-3.5 transition-all cursor-pointer ${
+                        selected
+                          ? 'border-[#1d64f2] bg-[#f4f8ff] shadow-xs'
+                          : 'border-slate-200 bg-white hover:border-[#1d64f2]/60 hover:bg-slate-50/70'
+                      }`}
+                    >
+                      <div
+                        className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
+                          opt.iconBg || 'bg-blue-50'
+                        }`}
+                      >
+                        {opt.icon}
+                      </div>
+
+                      <div className="flex-1 min-w-0">
+                        <div className="font-bold text-sm sm:text-base text-[#0a1317] leading-snug">
                           {opt.label}
                         </div>
-                        <p className="text-xs text-[#5d6c7b] mt-0.5 leading-relaxed">
-                          {opt.subtitle}
-                        </p>
+                        {opt.subtitle && (
+                          <div className="text-xs text-slate-500 mt-0.5">{opt.subtitle}</div>
+                        )}
                       </div>
+
                       <span
-                        className={`mt-0.5 shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition ${
-                          selected
-                            ? 'border-[#0064e0] bg-[#0064e0]'
-                            : 'border-[#ced0d4] group-hover:border-[#0064e0]'
+                        className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                          selected ? 'border-[#1d64f2] bg-[#1d64f2]' : 'border-slate-300'
                         }`}
                       >
                         {selected && <span className="w-2 h-2 rounded-full bg-white" />}
                       </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {etapa > 0 && (
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => setEtapa((prev) => Math.max(0, prev - 1))}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#5d6c7b] hover:text-[#0a1317] transition cursor-pointer"
-                >
-                  ← Voltar para pergunta anterior
-                </button>
+                    </button>
+                  );
+                })}
               </div>
             )}
+
+            {/* Botão Continuar azul full-width (igual à referência) */}
+            <button
+              type="button"
+              onClick={() => setEtapa((prev) => Math.min(6, prev + 1))}
+              className="w-full bg-[#1d64f2] hover:bg-[#1554d6] active:scale-[0.99] text-white font-bold py-4 rounded-xl text-sm sm:text-base shadow-sm transition cursor-pointer"
+            >
+              Continuar
+            </button>
           </div>
         )}
 
-        {/* ETAPA 6: CAPTAÇÃO DE LEAD PARA LIBERAR SCORE */}
+        {/* ETAPA 6: CAPTAÇÃO ULTRA-SIMPLES (NOME + WHATSAPP) */}
         {etapa === 6 && (
-          <div className="bg-white rounded-[28px] border border-[#dee3e9] p-6 sm:p-8 shadow-xs space-y-6">
-            <div className="space-y-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold uppercase tracking-wider">
-                Respostas registradas • Último passo
+          <div className="space-y-6 pt-2">
+            <div className="flex justify-center">
+              <span className="inline-flex items-center gap-1.5 bg-[#e6f9ef] text-[#0d9456] px-4 py-1.5 rounded-full text-xs font-semibold">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Último passo para liberar sua nota</span>
               </span>
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#0a1317] tracking-tight">
-                Onde devemos liberar o seu Score SST?
+            </div>
+
+            <div className="text-center space-y-2">
+              <h1 className="text-[26px] sm:text-[28px] font-extrabold text-[#0a1317] leading-tight tracking-tight">
+                Para onde enviamos o seu{' '}
+                <span className="text-[#1d64f2]">Score SST?</span>
               </h1>
-              <p className="text-sm text-[#5d6c7b] leading-relaxed">
-                Preencha seus dados abaixo para calcular imediatamente sua nota de conformidade com as NRs e o eSocial.
+              <p className="text-sm text-slate-500">
+                Preencha abaixo e veja o resultado na hora.
               </p>
             </div>
 
             <form onSubmit={handleFinalizarQuiz} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-[#1c1e21] uppercase tracking-wider mb-1.5">
-                    Seu Nome *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={nomeLead}
-                    onChange={(e) => setNomeLead(e.target.value)}
-                    placeholder="Ex: João Silva"
-                    className="w-full rounded-xl border border-[#ced0d4] bg-[#f8fafc] px-4 py-3 text-sm text-[#0a1317] focus:border-[#0064e0] focus:bg-white focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-[#1c1e21] uppercase tracking-wider mb-1.5">
-                    WhatsApp com DDD *
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    value={whatsappLead}
-                    onChange={(e) => setWhatsappLead(formatarTelefoneInput(e.target.value))}
-                    placeholder="(11) 99999-9999"
-                    className="w-full rounded-xl border border-[#ced0d4] bg-[#f8fafc] px-4 py-3 text-sm text-[#0a1317] focus:border-[#0064e0] focus:bg-white focus:outline-none"
-                  />
-                </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                  Seu Nome
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={nomeLead}
+                  onChange={(e) => setNomeLead(e.target.value)}
+                  placeholder="Ex: João Silva"
+                  className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-4 py-3.5 text-base text-[#0a1317] focus:border-[#1d64f2] focus:bg-white focus:outline-none transition"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                  Seu WhatsApp
+                </label>
+                <input
+                  type="tel"
+                  required
+                  value={whatsappLead}
+                  onChange={(e) => setWhatsappLead(formatarTelefoneInput(e.target.value))}
+                  placeholder="(11) 99999-9999"
+                  className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-4 py-3.5 text-base text-[#0a1317] focus:border-[#1d64f2] focus:bg-white focus:outline-none transition"
+                />
               </div>
 
               {erroForm && (
-                <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-semibold text-red-700">
+                <div className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs font-semibold text-rose-700">
                   {erroForm}
                 </div>
               )}
 
-              <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={() => setEtapa(5)}
-                  className="text-sm font-semibold text-[#5d6c7b] hover:text-[#0a1317] cursor-pointer"
-                >
-                  ← Voltar
-                </button>
-                <button
-                  type="submit"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#0064e0] hover:bg-[#0457cb] text-white font-bold px-8 py-4 rounded-full text-sm sm:text-base shadow-md transition cursor-pointer"
-                >
-                  <span>Ver Meu Score SST Agora</span>
-                  <span>→</span>
-                </button>
-              </div>
+              <button
+                type="submit"
+                className="w-full bg-[#1d64f2] hover:bg-[#1554d6] text-white font-bold py-4 rounded-xl text-base shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>Ver Meu Score Agora</span>
+                <ArrowRight className="w-5 h-5" />
+              </button>
+
+              <p className="text-center text-[11px] text-slate-400 flex items-center justify-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                <span>Seus dados estão protegidos conforme a LGPD.</span>
+              </p>
             </form>
           </div>
         )}
 
-        {/* ETAPA 7: ANALISANDO */}
+        {/* ETAPA 7: LOADING ANIMADO */}
         {etapa === 7 && (
-          <div className="bg-white rounded-[28px] border border-[#dee3e9] p-10 text-center space-y-4">
-            <div className="w-12 h-12 mx-auto rounded-full border-4 border-[#dee3e9] border-t-[#0064e0] animate-spin" />
-            <h2 className="text-xl font-bold text-[#0a1317]">
-              Calculando seu Índice de Conformidade SST...
-            </h2>
-            <p className="text-sm text-[#5d6c7b]">
-              Cruzando respostas com as exigências das NRs (NR-01, NR-07) e eventos do eSocial.
-            </p>
+          <div className="py-16 text-center space-y-5">
+            <div className="w-16 h-16 mx-auto rounded-full border-4 border-[#e8eef7] border-t-[#1d64f2] animate-spin" />
+            <div className="space-y-1.5">
+              <h2 className="text-xl font-extrabold text-[#0a1317]">
+                Calculando seu Score SST...
+              </h2>
+              <p className="text-sm text-slate-500">
+                Analisando NRs obrigatórias e risco de autuação no eSocial.
+              </p>
+            </div>
           </div>
         )}
 
@@ -558,7 +651,7 @@ export default function QuizSstPage() {
         {etapa === 8 && (
           <div className="space-y-4">
             {erroCheckout && (
-              <div className="rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-semibold text-red-700">
+              <div className="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs font-semibold text-rose-700">
                 {erroCheckout}
               </div>
             )}
@@ -572,7 +665,7 @@ export default function QuizSstPage() {
             />
 
             {gerandoCheckout && (
-              <div className="text-center text-xs font-semibold text-[#0064e0]">
+              <div className="text-center text-xs font-semibold text-[#1d64f2]">
                 Gerando seu ambiente seguro de pagamento...
               </div>
             )}
