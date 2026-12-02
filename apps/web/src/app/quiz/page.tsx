@@ -281,6 +281,7 @@ export default function QuizSstPage() {
   const [pixCopiaCola, setPixCopiaCola] = useState('');
   const [copiado, setCopiado] = useState(false);
   const [pagamentoConcluido, setPagamentoConcluido] = useState(false);
+  const [metodoPagamento, setMetodoPagamento] = useState<'pix' | 'cartao'>('pix');
   const [tokenFicha, setTokenFicha] = useState<string | null>(null);
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -449,7 +450,7 @@ export default function QuizSstPage() {
           },
           whatsapp: whatsappLead,
           nome: nomeLead.trim(),
-          metodo: 'pix',
+          metodo: metodoPagamento,
         }),
       });
 
@@ -472,6 +473,14 @@ export default function QuizSstPage() {
         if (data.pedido_id) {
           iniciarPollingPagamento(data.pedido_id, data.token_ficha);
         }
+        return;
+      }
+
+      if (metodoPagamento === 'cartao' && data.checkout_url) {
+        if (data.pedido_id) {
+          iniciarPollingPagamento(data.pedido_id, data.token_ficha);
+        }
+        window.location.href = data.checkout_url;
         return;
       }
 
@@ -842,6 +851,30 @@ export default function QuizSstPage() {
               </div>
             ) : (
               <form onSubmit={handleGerarPix} className="space-y-4">
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setMetodoPagamento('pix')}
+                    className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                      metodoPagamento === 'pix'
+                        ? 'bg-blue-50 border-[#1d64f2] text-[#1d64f2]'
+                        : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    PIX (Instantâneo)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMetodoPagamento('cartao')}
+                    className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                      metodoPagamento === 'cartao'
+                        ? 'bg-blue-50 border-[#1d64f2] text-[#1d64f2]'
+                        : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    Cartão de Crédito
+                  </button>
+                </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     CPF ou CNPJ do Pagador
