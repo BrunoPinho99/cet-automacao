@@ -282,6 +282,7 @@ export default function QuizSstPage() {
   const [copiado, setCopiado] = useState(false);
   const [pagamentoConcluido, setPagamentoConcluido] = useState(false);
   const [metodoPagamento, setMetodoPagamento] = useState<'pix' | 'cartao'>('pix');
+  const [emailLead, setEmailLead] = useState('');
   const [tokenFicha, setTokenFicha] = useState<string | null>(null);
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -366,6 +367,11 @@ export default function QuizSstPage() {
       return;
     }
 
+    if (!emailLead.trim() || !emailLead.includes('@') || !emailLead.includes('.')) {
+      setErroForm('Digite um e-mail válido para receber o resultado.');
+      return;
+    }
+
     setEtapa(7);
 
     fetch('/api/leads', {
@@ -374,6 +380,7 @@ export default function QuizSstPage() {
       body: JSON.stringify({
         nome: nomeLead.trim(),
         telefone: whatsappLead,
+        email: emailLead.trim(),
         canal: 'quiz_web',
         primeira_intencao: 'score_sst_quiz',
       }),
@@ -388,6 +395,12 @@ export default function QuizSstPage() {
   };
 
   const handleAbrirCheckout = () => {
+    const cleanPhone = whatsappLead.replace(/\D/g, '');
+    if (!nomeLead.trim() || cleanPhone.length < 10 || !emailLead.trim()) {
+      setErroForm('Preencha seu nome, WhatsApp e e-mail antes de prosseguir para o pagamento.');
+      setEtapa(6);
+      return;
+    }
     setErroCheckout(null);
     setModalCheckoutAberto(true);
   };
@@ -705,6 +718,20 @@ export default function QuizSstPage() {
                   value={whatsappLead}
                   onChange={(e) => setWhatsappLead(formatarTelefoneInput(e.target.value))}
                   placeholder="(11) 99999-9999"
+                  className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-4 py-3.5 text-base text-[#0a1317] focus:border-[#1d64f2] focus:bg-white focus:outline-none transition"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                  Seu E-mail
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={emailLead}
+                  onChange={(e) => setEmailLead(e.target.value)}
+                  placeholder="seuemail@empresa.com.br"
                   className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-4 py-3.5 text-base text-[#0a1317] focus:border-[#1d64f2] focus:bg-white focus:outline-none transition"
                 />
               </div>
