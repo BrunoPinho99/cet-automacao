@@ -8,6 +8,7 @@ interface ActionsProps {
   leadId: string;
   empresaId: string;
   pedidoId?: string;
+  contatoEmail?: string;
   leadData?: {
     razao_social: string;
     nome_fantasia: string;
@@ -22,12 +23,16 @@ interface ActionsProps {
   };
 }
 
-export function Actions({ leadId, empresaId, pedidoId, leadData }: ActionsProps) {
+export function Actions({ leadId, empresaId, pedidoId, contatoEmail, leadData }: ActionsProps) {
   const [loadingPdf, setLoadingPdf] = useState(false);
   const [loadingSync, setLoadingSync] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [submittingEdit, setSubmittingEdit] = useState(false);
+  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [emailDestino, setEmailDestino] = useState(contatoEmail || '');
+  const [mensagemEmail, setMensagemEmail] = useState('');
+  const [sendingEmail, setSendingEmail] = useState(false);
 
   const [editForm, setEditForm] = useState({
     razao_social: leadData?.razao_social || '',
@@ -120,6 +125,37 @@ export function Actions({ leadId, empresaId, pedidoId, leadData }: ActionsProps)
     }
   };
 
+  const handleEnviarEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!emailDestino.trim()) {
+      alert('Informe o e-mail de destino.');
+      return;
+    }
+    setSendingEmail(true);
+    try {
+      const res = await fetch(`/api/admin/leads/${leadId}/enviar-email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: emailDestino.trim(),
+          mensagem: mensagemEmail.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Erro ao enviar e-mail');
+        return;
+      }
+      alert(`Diagnóstico enviado com sucesso para ${data.to}!`);
+      setIsEmailModalOpen(false);
+      setMensagemEmail('');
+    } catch {
+      alert('Erro de conexão ao enviar e-mail.');
+    } finally {
+      setSendingEmail(false);
+    }
+  };
+
   return (
     <>
       <div className="flex items-center gap-2 flex-wrap">
@@ -151,6 +187,13 @@ export function Actions({ leadId, empresaId, pedidoId, leadData }: ActionsProps)
           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 disabled:opacity-50 transition"
         >
           {loadingPdf ? 'Aguarde...' : 'Regerar PDF'}
+        </button>
+        <button
+          type="button"
+          onClick={() => setIsEmailModalOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 shadow-2xs hover:bg-emerald-100 transition"
+        >
+          Enviar Diagnóstico (E-mail)
         </button>
         <button
           type="button"
@@ -285,6 +328,55 @@ export function Actions({ leadId, empresaId, pedidoId, leadData }: ActionsProps)
                   className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-blue-500 disabled:opacity-50"
                 >
                   {submittingEdit ? 'Salvando...' : 'Salvar'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {isEmailModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl border border-slate-200">
+            <h3 className="text-base font-semibold text-slate-800 mb-4">Enviar Diagnóstico por E-mail</h3>
+            <form onSubmit={handleEnviarEmail} className="space-y-4 text-left">
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1">E-mail de destino</label>
+                <input
+                  type="email"
+                  required
+                  value={emailDestino}
+                  onChange={(e) => setEmailDestino(e.target.value)}
+                  placeholder="cliente@empresa.com.br"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1">
+                  Resumo / Mensagem adicional (opcional)
+                </label>
+                <textarea
+                  rows={4}
+                  value={mensagemEmail}
+                  onChange={(e) => setMensagemEmail(e.target.value)}
+                  placeholder="Observações ou próximos passos para o cliente..."
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsEmailModalOpen(false)}
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={sendingEmail}
+                  className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-500 disabled:opacity-50"
+                >
+                  {sendingEmail ? 'Enviando...' : 'Enviar E-mail'}
                 </button>
               </div>
             </form>

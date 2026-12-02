@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { validarCNPJ, somenteDigitos, normalizarTelefone, gerarProtocolo } from '@/lib/validacoes';
 import { normalizarCnpj } from '@cet/shared';
+import { enviarTexto } from '@/lib/whatsapp-client';
+import { enviarEmail, gerarHtmlDiagnostico } from '@/lib/email-client';
 
 /**
  * POST /api/leads
@@ -11,7 +13,8 @@ import { normalizarCnpj } from '@cet/shared';
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { telefone, nome, cnpj, canal, campanha, palavra_chave, primeira_intencao } = body;
+    const { telefone, nome, email, cnpj, canal, campanha, palavra_chave, primeira_intencao } = body;
+    const emailLimpo = typeof email === 'string' && email.trim() ? email.trim() : null;
 
     // --- Validações ---
     if (!telefone || !nome) {
@@ -66,16 +69,20 @@ export async function POST(request: NextRequest) {
         data: {
           nome,
           telefone_e164: telefoneNormalizado,
+          email: emailLimpo,
           empresa_id: empresa?.id ?? null,
           canal_preferido: canal || 'whatsapp',
         },
         include: { empresa: true },
       });
-    } else if (empresa && !contato.empresa_id) {
-      // Vincular contato existente à empresa recém-descoberta
+    } else if ((empresa && !contato.empresa_id) || (emailLimpo && contato.email !== emailLimpo)) {
+      // Vincular contato existente à empresa recém-descoberta e/ou atualizar e-mail
       contato = await prisma.contato.update({
         where: { id: contato.id },
-        data: { empresa_id: empresa.id },
+        data: {
+          ...(empresa && !contato.empresa_id ? { empresa_id: empresa.id } : {}),
+          ...(emailLimpo ? { email: emailLimpo } : {}),
+        },
         include: { empresa: true },
       });
     }
@@ -94,6 +101,30 @@ export async function POST(request: NextRequest) {
         protocolo,
       },
     });
+
+    // Disparar confirmação apenas para o WhatsApp do lead e para o e-mail dele
+    const emailDestino = emailLimpo || contato.email;
+    const nomeEmpresa = empresa?.razao_social || 'sua empresa';
+
+    await Promise.allSettled([
+      enviarTexto(
+        telefoneNormalizado,
+        `Olá, ${nome}! Recebemos seus dados na CET Automação.\n\nProtocolo: *${lead.protocolo}*\n\nEm instantes você receberá as informações do seu diagnóstico.`
+      ).catch((err) => console.warn('[POST /api/leads] Falha ao enviar WhatsApp para o lead:', err)),
+
+      emailDestino
+        ? enviarEmail({
+            to: emailDestino,
+            subject: `Protocolo de Atendimento CET Automação - ${lead.protocolo}`,
+            html: gerarHtmlDiagnostico({
+              nomeContato: nome,
+              nomeEmpresa,
+              protocolo: lead.protocolo,
+              resumo: 'Recebemos sua solicitação de diagnóstico SST. Em breve nossa equipe ou sistema enviará o relatório completo.',
+            }),
+          }).catch((err) => console.warn('[POST /api/leads] Falha ao enviar e-mail para o lead:', err))
+        : Promise.resolve(),
+    ]);
 
     return NextResponse.json(
       {

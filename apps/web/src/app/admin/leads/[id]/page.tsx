@@ -90,6 +90,7 @@ export default async function LeadDetailsPage({ params }: { params: Promise<{ id
               leadId={lead.id}
               empresaId={empresa?.id || ''}
               pedidoId={pedido?.id}
+              contatoEmail={contato?.email || ''}
               leadData={{
                 razao_social: empresa?.razao_social || '',
                 nome_fantasia: empresa?.nome_fantasia || '',
